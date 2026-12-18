@@ -447,10 +447,13 @@
       return { role: i.role, text: i.text };
     });
 
+    var controller = new AbortController();
+    var abortTimer = setTimeout(function () { controller.abort(); }, 25000);
     fetch("/api/chat", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ message: text, history: context })
+      body: JSON.stringify({ message: text, history: context }),
+      signal: controller.signal
     })
       .then(function (res) { return res.json().catch(function () { return {}; }); })
       .then(function (data) {
@@ -463,9 +466,10 @@
         saveHistory();
       })
       .catch(function () {
-        addMsg("assistant", "দুঃখিত, connection এ সমস্যা হচ্ছে। একটু পরে আবার লেখো। Sorry, connection problem. Please try again shortly.");
+        addMsg("assistant", "দুঃখিত, উত্তর আসতে দেরি হচ্ছে। আবার লিখে পাঠাও। Sorry, the reply is taking too long. Please send your message again.");
       })
       .finally(function () {
+        clearTimeout(abortTimer);
         typing.style.display = "none";
         busy = false;
         sendBtn.disabled = false;
