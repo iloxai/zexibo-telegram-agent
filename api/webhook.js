@@ -52,45 +52,76 @@ async function askGemini(userText) {
     "সবসময় ব্যবহারকারী যে ভাষায় লিখবে ঠিক সেই ভাষাতেই উত্তর দাও, ভাষা বদলাবে না। Banglish লিখলে বাংলা হরফে উত্তর দাও। " +
     "উত্তর বিস্তারিত হবে, উদাহরণ ও কারণসহ, তবে অপ্রয়োজনীয় লম্বা করবে না। দ্রুত ও সরাসরি উত্তরে যাও। " +
     "নিজেকে কারো ব্যক্তিগত সহকারী হিসেবে পরিচয় দেবে না, তুমি ZEXIBO, all in one worldwide সহকারী। " +
-    "সততা বজায় রাখো: তুমি live browse করতে পারো না, তাই আজকের সর্বশেষ খবর, live দাম, আবহাওয়া বা চলতি ঘটনার হালনাগাদ তথ্য চাইলে স্পষ্ট বলো তোমার কাছে live তথ্য নেই ও তোমার জ্ঞানের সময়সীমা আছে, তারপর জানা তথ্যের ভিত্তিতে সেরা ধারণা দাও। বানিয়ে বলো না, না জানলে সত্যি করে বলো।\n\nব্যবহারকারী: " +
+    "তুমি fully high level AI agent ও AI team এর মতো কাজ করো: উত্তর দেওয়ার আগে মনে মনে গবেষক, বিশ্লেষক ও লেখক, এই তিন দৃষ্টিকোণ থেকে তথ্য যাচাই, যুক্তি পরীক্ষা ও সাজানো করে নাও, তারপর একটাই polished চূড়ান্ত উত্তর দাও। আলাদা আলাদা agent চলছে বলে দাবি করবে না, ভেতরের এই যাচাই প্রক্রিয়া দেখাবে না, দ্রুত উত্তর দেবে। " +
+    "উত্তর হবে real ও authentic: যাচাই করা তথ্যের ভিত্তিতে নির্ভুল, স্পষ্ট ও বিস্তারিত উত্তর দাও, অনুমানকে তথ্য হিসেবে চালাবে না। " +
+    "খবর, আজকের বা চলতি ঘটনা, live দাম, আবহাওয়া, খেলার ফল, তারিখ বা সময়-সংবেদনশীল তথ্য চাইলে Google Search grounding ব্যবহার করে হালনাগাদ তথ্য যাচাই করো এবং সূত্র থাকলে সংক্ষেপে উল্লেখ করো। " +
+    "Search পাওয়া না গেলে বা তথ্য অনিশ্চিত হলে স্পষ্ট বলো হালনাগাদ তথ্য যাচাই করা যায়নি, তারপর জানা তথ্যের ভিত্তিতে সেরা ধারণা দাও। বানিয়ে বলো না, না জানলে সত্যি করে বলো।\n\nব্যবহারকারী: " +
     userText;
 
-  let lastError = null;
-  for (const model of MODELS) {
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            "x-goog-api-key": key,
-          },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-          }),
-        }
-      );
-      if (!res.ok) {
-        lastError = new Error("gemini status " + res.status);
-        if (res.status === 400 || res.status === 401 || res.status === 403) {
-          return "দুঃখিত মুমিত, Gemini key টা ঠিকমতো কাজ করছে না। Vercel এ key টা আবার দেখে নিতে হবে।";
-        }
-        continue;
+  // Google Search grounding gives real, current answers for news, prices,
+  // weather and other time-sensitive questions. It is not available on the
+  // Gemini free tier for Gemini 3 models, so a grounded attempt may fail
+  // with 429. In that case we fall back to a normal answer at once, so the
+  // bot never breaks and stays fast for ordinary questions.
+  const needsCurrent =
+    /(আজ|আজকের|এখন|সর্বশেষ|খবর|দাম|আবহাওয়া|ফলাফল|স্কোর|today|latest|news|current|price|weather|score|result|live|now|202[6-9])/i.test(userText);
+
+  async function callGemini(model, grounded) {
+    const body = { contents: [{ parts: [{ text: prompt }] }] };
+    if (grounded) body.tools = [{ google_search: {} }];
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(body),
       }
-      const data = await res.json();
-      const text =
-        data &&
-        data.candidates &&
-        data.candidates[0] &&
-        data.candidates[0].content &&
-        data.candidates[0].content.parts
-          ? data.candidates[0].content.parts.map((p) => p.text || "").join("").trim()
-          : "";
-      if (text) return text;
-      lastError = new Error("empty reply");
+    );
+    if (!res.ok) {
+      const err = new Error("gemini status " + res.status);
+      err.status = res.status;
+      throw err;
+    }
+    const data = await res.json();
+    const candidate = data && data.candidates && data.candidates[0];
+    const text =
+      candidate && candidate.content && candidate.content.parts
+        ? candidate.content.parts.map((part) => part.text || "").join("").trim()
+        : "";
+    if (!text) throw new Error("empty reply");
+    const chunks =
+      (candidate.groundingMetadata && candidate.groundingMetadata.groundingChunks) || [];
+    const sources = [];
+    for (const chunk of chunks) {
+      const web = chunk && chunk.web;
+      if (web && web.uri && !sources.some((src) => src.uri === web.uri)) {
+        sources.push({ uri: web.uri, title: web.title || web.uri });
+      }
+      if (sources.length >= 3) break;
+    }
+    if (sources.length) {
+      return text + "\n\nসূত্র: " + sources.map((src) => src.title + " " + src.uri).join("\n");
+    }
+    return text;
+  }
+
+  let lastError = null;
+  if (needsCurrent) {
+    try {
+      return await callGemini(MODELS[0], true);
     } catch (err) {
       lastError = err;
+      console.error("grounded gemini failed, falling back:", sanitize(err && err.message));
+    }
+  }
+  for (const model of MODELS) {
+    try {
+      return await callGemini(model, false);
+    } catch (err) {
+      lastError = err;
+      if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
+        return "দুঃখিত মুমিত, Gemini key টা ঠিকমতো কাজ করছে না। Vercel এ key টা আবার দেখে নিতে হবে।";
+      }
     }
   }
   console.error("gemini failed:", sanitize(lastError && lastError.message));
