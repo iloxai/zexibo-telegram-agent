@@ -77,17 +77,40 @@ async function askGemini(userText) {
   const needsCurrent =
     /(আজ|আজকের|এখন|সর্বশেষ|খবর|দাম|আবহাওয়া|ফলাফল|স্কোর|today|latest|news|current|price|weather|score|result|live|now|202[6-9])/i.test(userText);
 
+  const startedAt = Date.now();
+  const TOTAL_BUDGET_MS = 24000;
   async function callGemini(model, grounded) {
-    const body = { contents: [{ parts: [{ text: prompt }] }] };
+    const remaining = TOTAL_BUDGET_MS - (Date.now() - startedAt);
+    if (remaining < 1500) throw new Error("gemini time budget exceeded");
+    const timeoutMs = Math.min(12000, remaining);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const body = {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        maxOutputTokens: 1100,
+        temperature: 0.7,
+        thinkingConfig: { thinkingLevel: "low" },
+      },
+    };
     if (grounded) body.tools = [{ google_search: {} }];
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify(body),
-      }
-    );
+    let res;
+    try {
+      res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        }
+      );
+    } catch (err) {
+      if (err && err.name === "AbortError") throw new Error("gemini timeout " + timeoutMs + "ms");
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
     if (!res.ok) {
       const err = new Error("gemini status " + res.status);
       err.status = res.status;
@@ -130,7 +153,7 @@ async function askGemini(userText) {
       return await callGemini(model, false);
     } catch (err) {
       lastError = err;
-      if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
+      if (err && (err.status === 401 || err.status === 403)) {
         return "দুঃখিত, এখন সেবাটি সাময়িকভাবে বন্ধ আছে। একটু পরে আবার চেষ্টা করো। Sorry, the service is temporarily unavailable. Please try again shortly.";
       }
     }
