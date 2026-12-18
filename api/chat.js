@@ -4,7 +4,7 @@
 const { askGemini, cleanReply, sanitize } = require("./_brain");
 
 const MAX_MESSAGE = 2000;
-const MAX_HISTORY_ITEMS = 8;
+const MAX_HISTORY_ITEMS = 6;
 const RATE_LIMIT = 20; // messages per minute per IP, best effort per instance
 const hits = new Map();
 
@@ -69,7 +69,7 @@ module.exports = async (req, res) => {
       const lines = body.history
         .slice(-MAX_HISTORY_ITEMS)
         .filter((item) => item && (item.role === "user" || item.role === "assistant"))
-        .map((item) => (item.role === "user" ? "User: " : "ZEXIBO: ") + String(item.text || "").trim().slice(0, 1000))
+        .map((item) => (item.role === "user" ? "User: " : "ZEXIBO: ") + String(item.text || "").trim().slice(0, 600))
         .filter((line) => line.length > 7);
       if (lines.length) {
         promptText =
@@ -78,7 +78,7 @@ module.exports = async (req, res) => {
       }
     }
 
-    const reply = sanitize(cleanReply(await askGemini(promptText))).slice(0, 8000);
+    const reply = sanitize(cleanReply(await askGemini(promptText, { fast: true }))).slice(0, 8000);
     return res.status(200).json({ ok: true, reply });
   } catch (err) {
     console.error("chat error:", sanitize(err && err.message));

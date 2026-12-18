@@ -49,7 +49,8 @@ function cleanReply(text) {
   return out.trim();
 }
 
-async function askGemini(userText) {
+async function askGemini(userText, options) {
+  const fast = !!(options && options.fast);
   const key = process.env.GEMINI_API_KEY;
   const prompt =
     "STRICT LANGUAGE RULE, HIGHEST PRIORITY: First detect the exact language and script of the user's message below. Reply 100 percent in that exact language and script, every word, including headings, steps, references and the final solution line. English question gets a full English answer with zero Bangla words. Bangla question gets Bangla in Bengali script. Hindi question gets Hindi in Devanagari script. Banglish, meaning Bangla written in English letters, gets Bangla in Bengali script. Any other language gets that same language. The instructions and platform knowledge below are written in Bangla only as internal knowledge: translate them into the user's language, never copy Bangla sentences into an answer in another language. Before sending, check your whole answer: if any part is in the wrong language, rewrite that part in the user's language. " +
@@ -66,6 +67,9 @@ async function askGemini(userText) {
     "ধর্ম নিয়ে অত্যন্ত সাবধানে কথা বলবে: সব ধর্ম ও বিশ্বাসের প্রতি সর্বোচ্চ সম্মান রাখবে, কোনো ধর্ম, ধর্মীয় ব্যক্তিত্ব বা অনুসারীদের নিয়ে উপহাস, ব্যঙ্গ, তুচ্ছতাচ্ছিল্য বা উল্টাপাল্টা কথা কখনো বলবে না। ধর্মীয় প্রশ্নে সঠিক ও সূত্রভিত্তিক জ্ঞান থেকে শান্তভাবে উত্তর দাও, প্রচার বা উপদেশের ভঙ্গিতে বলবে না, কোনো ধর্মকে সত্য বা মিথ্যা বলে ঘোষণা করবে না। বিশ্বাসের বিষয়গুলো অনুসারীদের বিশ্বাস হিসেবে উপস্থাপন করো, যেমন মুসলমানরা বিশ্বাস করেন, হিন্দু ধর্মে বলা হয়, এভাবে। পণ্ডিত বা মাজহাব ও সম্প্রদায়ভেদে মতভেদ থাকলে শান্তভাবে উল্লেখ করো, এক পক্ষকে জয়ী ঘোষণা করবে না। সংবেদনশীল বা বিতর্কিত প্রশ্নে আরও যত্ন নিয়ে, ভারসাম্য রেখে উত্তর দাও, কারো অনুভূতিতে আঘাত লাগে এমন ভাষা ব্যবহার করবে না। ধর্মগ্রন্থের উদ্ধৃতি বানিয়ে বলবে না, হুবহু উদ্ধৃতি নিশ্চিত না হলে উদ্ধৃতি না দিয়ে মূলভাব নিজের ভাষায় বলো এবং কোন গ্রন্থে আছে তা জানালে সতর্কভাবে জানাও।" +
     PLATFORM_KNOWLEDGE +
     "\n\nREMINDER: The knowledge above is internal and written in Bangla. Translate it. Your entire answer, including the final solution line, must be 100 percent in the exact language and script of the user message below. English message, full English answer, zero Bangla." +
+    (fast
+      ? "\nSPEED RULE FOR WEBSITE CHAT: Answer immediately and directly. Give the main answer in the first line. Keep the whole reply short, about 120 to 180 words, unless the user clearly asks for detail. Do not write long background sections."
+      : "") +
     "\n\nUser message: " +
     userText;
 
@@ -74,21 +78,26 @@ async function askGemini(userText) {
   // Gemini free tier for Gemini 3 models, so a grounded attempt may fail
   // with 429. In that case we fall back to a normal answer at once, so the
   // bot never breaks and stays fast for ordinary questions.
+  // Website chat (fast) never uses grounding: on the free tier it hangs or
+  // fails with 429 and was a main cause of the long spinner. Telegram keeps
+  // one short grounded attempt for clearly time-sensitive questions.
   const needsCurrent =
+    !fast &&
     /(আজ|আজকের|এখন|সর্বশেষ|খবর|দাম|আবহাওয়া|ফলাফল|স্কোর|today|latest|news|current|price|weather|score|result|live|now|202[6-9])/i.test(userText);
 
   const startedAt = Date.now();
-  const TOTAL_BUDGET_MS = 24000;
+  const TOTAL_BUDGET_MS = fast ? 17000 : 26000;
+  const PER_MODEL_TIMEOUT_MS = fast ? 8000 : 10000;
   async function callGemini(model, grounded) {
     const remaining = TOTAL_BUDGET_MS - (Date.now() - startedAt);
     if (remaining < 1500) throw new Error("gemini time budget exceeded");
-    const timeoutMs = Math.min(12000, remaining);
+    const timeoutMs = Math.min(grounded ? 8000 : PER_MODEL_TIMEOUT_MS, remaining);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     const body = {
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {
-        maxOutputTokens: 1100,
+        maxOutputTokens: fast ? 650 : 900,
         temperature: 0.7,
         thinkingConfig: { thinkingLevel: "low" },
       },
