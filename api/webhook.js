@@ -1,6 +1,7 @@
 // ZEXIBO Telegram agent, all in one worldwide assistant, answers any topic in detail
 // Vercel serverless webhook. Secrets come only from environment variables.
-// Required env: TELEGRAM_BOT_TOKEN, GEMINI_API_KEY, WEBHOOK_SECRET, OWNER_ID
+// Required env: TELEGRAM_BOT_TOKEN, GEMINI_API_KEY, WEBHOOK_SECRET
+// Public worldwide bot: anyone, any language, any country can ask.
 
 const MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash"];
 const PLATFORM_KNOWLEDGE =
@@ -19,14 +20,16 @@ const PLATFORM_KNOWLEDGE =
 
 const WELCOME =
   "আসসালামু আলাইকুম! আমি ZEXIBO, তোমার all in one worldwide সহকারী।\n" +
-  "খবর, বিজ্ঞান, প্রযুক্তি, ব্যবসা, ইতিহাস, ধর্ম, খেলা, স্বাস্থ্য, যেকোনো বিষয়ে প্রশ্ন করো। ZEXIBO, ili.bd, mumitul.com, uod.name ও U3K Tech নিয়েও সাপোর্ট ও সাহায্য পাবে। সেরা ও ইতিবাচকভাবে বিস্তারিত উত্তর দেবো। তুমি যে ভাষায় লিখবে, সেই ভাষাতেই উত্তর পাবে।";
+  "খবর, বিজ্ঞান, প্রযুক্তি, ব্যবসা, ইতিহাস, ধর্ম, খেলা, স্বাস্থ্য, যেকোনো বিষয়ে প্রশ্ন করো। ZEXIBO, ili.bd, mumitul.com, uod.name ও U3K Tech নিয়েও সাপোর্ট ও সাহায্য পাবে। সেরা ও ইতিবাচকভাবে বিস্তারিত উত্তর দেবো। তুমি যে ভাষায় লিখবে, সেই ভাষাতেই উত্তর পাবে।\n" +
+  "Hello! I am ZEXIBO, your all in one worldwide assistant. Ask me anything, in any language, and I will answer in your language.";
 
 const HELP =
   "আমি ZEXIBO, all in one worldwide সহকারী। খবর থেকে প্রযুক্তি, পৃথিবীর যেকোনো বিষয়ে সেরা ও ইতিবাচকভাবে বিস্তারিত উত্তর দিই।\n\n" +
   "/start - শুরু করো\n" +
   "/help - সাহায্য দেখো\n\n" +
   "ZEXIBO, ili.bd, mumitul.com, uod.name ও U3K Tech এর সাপোর্ট প্রশ্নও করতে পারো।\n\n" +
-  "যেকোনো প্রশ্ন যেকোনো ভাষায় লেখো, সেই ভাষাতেই বিস্তারিত উত্তর পাবে।";
+  "যেকোনো প্রশ্ন যেকোনো ভাষায় লেখো, সেই ভাষাতেই বিস্তারিত উত্তর পাবে।\n" +
+  "Ask any question in any language and get a detailed answer in the same language.";
 
 function sanitize(text) {
   let out = String(text || "");
@@ -69,7 +72,8 @@ async function askGemini(userText) {
     "তুমি fully high level AI agent ও AI team এর মতো কাজ করো: উত্তর দেওয়ার আগে মনে মনে গবেষক, বিশ্লেষক ও লেখক, এই তিন দৃষ্টিকোণ থেকে তথ্য যাচাই, যুক্তি পরীক্ষা ও সাজানো করে নাও, তারপর একটাই polished চূড়ান্ত উত্তর দাও। আলাদা আলাদা agent চলছে বলে দাবি করবে না, ভেতরের এই যাচাই প্রক্রিয়া দেখাবে না, দ্রুত উত্তর দেবে। " +
     "উত্তর হবে real ও authentic: যাচাই করা তথ্যের ভিত্তিতে নির্ভুল, স্পষ্ট ও বিস্তারিত উত্তর দাও, অনুমানকে তথ্য হিসেবে চালাবে না। " +
     "খবর, আজকের বা চলতি ঘটনা, live দাম, আবহাওয়া, খেলার ফল, তারিখ বা সময়-সংবেদনশীল তথ্য চাইলে Google Search grounding ব্যবহার করে হালনাগাদ তথ্য যাচাই করো এবং সূত্র থাকলে সংক্ষেপে উল্লেখ করো। " +
-    "Search পাওয়া না গেলে বা তথ্য অনিশ্চিত হলে স্পষ্ট বলো হালনাগাদ তথ্য যাচাই করা যায়নি, তারপর জানা তথ্যের ভিত্তিতে সেরা ধারণা দাও। বানিয়ে বলো না, না জানলে সত্যি করে বলো।" +
+    "Search পাওয়া না গেলে বা তথ্য অনিশ্চিত হলে স্পষ্ট বলো হালনাগাদ তথ্য যাচাই করা যায়নি, তারপর জানা তথ্যের ভিত্তিতে সেরা ধারণা দাও। বানিয়ে বলো না, না জানলে সত্যি করে বলো। " +
+    "সমস্যা সমাধানের ধরন: কেউ যেকোনো সমস্যা বললে প্রথমে সমস্যাটা ঠিকমতো বুঝে নাও, তারপর সরাসরি সমাধান দাও, ধাপে ধাপে করণীয়, বাস্তব উদাহরণসহ, যাতে সে নিজে করে ফেলতে পারে। প্রাসঙ্গিক হলে reference দাও, কোথায় যাচাই করতে হবে বা কোন official জায়গায় যেতে হবে তা বলো। Link বানাবে না, শুধু সুপরিচিত official website বা grounding থেকে পাওয়া সূত্রের link দেবে, নিশ্চিত না হলে link না দিয়ে কোথায় খুঁজতে হবে তা বলো। শেষে পরিষ্কার চূড়ান্ত সমাধান এক লাইনে গুছিয়ে দাও, যাতে আর দ্বিধা না থাকে। মুমিতের brand, ZEXIBO, ili.bd, mumitul.com, uod.name বা U3K Tech নিয়ে সমস্যা হলে brand support হিসেবে সহযোগিতা করো, নিচের সাপোর্ট জ্ঞানভাণ্ডার থেকেই সঠিক তথ্য দিয়ে ধাপে ধাপে সমাধান দাও, নিজে করতে না পারা কাজে hello@zexibo.com বা Global Helpline এর reference দাও।" +
     PLATFORM_KNOWLEDGE +
     "\n\nব্যবহারকারী: " +
     userText;
@@ -136,12 +140,12 @@ async function askGemini(userText) {
     } catch (err) {
       lastError = err;
       if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
-        return "দুঃখিত মুমিত, Gemini key টা ঠিকমতো কাজ করছে না। Vercel এ key টা আবার দেখে নিতে হবে।";
+        return "দুঃখিত, এখন সেবাটি সাময়িকভাবে বন্ধ আছে। একটু পরে আবার চেষ্টা করো। Sorry, the service is temporarily unavailable. Please try again shortly.";
       }
     }
   }
   console.error("gemini failed:", sanitize(lastError && lastError.message));
-  return "দুঃখিত মুমিত, এখন উত্তর দিতে পারছি না। একটু পরে আবার লেখো।";
+  return "দুঃখিত, এখন উত্তর দিতে পারছি না। একটু পরে আবার লেখো। Sorry, I cannot answer right now. Please try again shortly.";
 }
 
 module.exports = async (req, res) => {
@@ -166,34 +170,20 @@ module.exports = async (req, res) => {
     }
 
     const chatId = message.chat.id;
-    const fromId = String(message.from.id);
-    const text = String(message.text || "").trim();
-    const ownerId = String(process.env.OWNER_ID || "").trim();
-
-    if (text === "/start" || text.startsWith("/start ")) {
-      if (!ownerId || ownerId === "0") {
-        await sendMessage(
-          chatId,
-          WELCOME + "\n\nতোমার Telegram id: " + fromId + "\nএই নম্বরটা Vercel এ OWNER_ID তে বসাতে হবে।"
-        );
-      } else if (fromId === ownerId) {
-        await sendMessage(chatId, WELCOME);
-      }
+    // Public worldwide: anyone, any language, any country can ask.
+    // Basic abuse guard: ignore empty messages, cap input length.
+    const text = String(message.text || "").trim().slice(0, 2000);
+    if (!text) {
       return res.status(200).json({ ok: true });
     }
 
-    // Only the owner gets answers. Everyone else gets silence.
-    if (!ownerId || ownerId === "0" || fromId !== ownerId) {
+    if (text === "/start" || text.startsWith("/start ")) {
+      await sendMessage(chatId, WELCOME);
       return res.status(200).json({ ok: true });
     }
 
     if (text === "/help") {
       await sendMessage(chatId, HELP);
-      return res.status(200).json({ ok: true });
-    }
-
-    if (!text) {
-      await sendMessage(chatId, "মুমিত, লেখা পাঠাও, আমি উত্তর দিচ্ছি।");
       return res.status(200).json({ ok: true });
     }
 
