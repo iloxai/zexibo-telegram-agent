@@ -5,14 +5,14 @@ const { askGemini, cleanReply, sanitize } = require("./_brain");
 
 const WELCOME =
   "আসসালামু আলাইকুম! আমি ZEXIBO, তোমার all in one worldwide সহকারী।\n" +
-  "খবর, বিজ্ঞান, প্রযুক্তি, ব্যবসা, ইতিহাস, ধর্ম, খেলা, স্বাস্থ্য, যেকোনো বিষয়ে প্রশ্ন করো। ZEXIBO, ili.bd, mumitul.com, uod.name ও U3K Tech নিয়েও সাপোর্ট ও সাহায্য পাবে। সেরা ও ইতিবাচকভাবে বিস্তারিত উত্তর দেবো। তুমি যে ভাষায় লিখবে, সেই ভাষাতেই উত্তর পাবে।\n" +
+  "খবর, বিজ্ঞান, প্রযুক্তি, ব্যবসা, ইতিহাস, ধর্ম, খেলা, স্বাস্থ্য, যেকোনো বিষয়ে প্রশ্ন করো। ZEXIBO, ili.bd, mumitul.com, Muizza (muizza.de) ও U3K Tech নিয়েও সাপোর্ট ও সাহায্য পাবে। সেরা ও ইতিবাচকভাবে বিস্তারিত উত্তর দেবো। তুমি যে ভাষায় লিখবে, সেই ভাষাতেই উত্তর পাবে।\n" +
   "Hello! I am ZEXIBO, your all in one worldwide assistant. Ask me anything, in any language, and I will answer in your language.";
 
 const HELP =
   "আমি ZEXIBO, all in one worldwide সহকারী। খবর থেকে প্রযুক্তি, পৃথিবীর যেকোনো বিষয়ে সেরা ও ইতিবাচকভাবে বিস্তারিত উত্তর দিই।\n\n" +
   "/start - শুরু করো\n" +
   "/help - সাহায্য দেখো\n\n" +
-  "ZEXIBO, ili.bd, mumitul.com, uod.name ও U3K Tech এর সাপোর্ট প্রশ্নও করতে পারো।\n\n" +
+  "ZEXIBO, ili.bd, mumitul.com, Muizza (muizza.de) ও U3K Tech এর সাপোর্ট প্রশ্নও করতে পারো।\n\n" +
   "যেকোনো প্রশ্ন যেকোনো ভাষায় লেখো, সেই ভাষাতেই বিস্তারিত উত্তর পাবে।\n" +
   "Ask any question in any language and get a detailed answer in the same language.";
 
