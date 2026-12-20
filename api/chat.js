@@ -28,10 +28,10 @@ module.exports = async (req, res) => {
   res.setHeader("cache-control", "no-store");
   res.setHeader("x-content-type-options", "nosniff");
 
-  if (req.method === "GET") {
+  if (req.method === "GET" && !(req.query && req.query.q)) {
     return res.status(200).json({ ok: true, name: "ZEXIBO website chat" });
   }
-  if (req.method !== "POST") {
+  if (req.method !== "POST" && req.method !== "GET") {
     return res.status(405).json({ ok: false, error: "method_not_allowed" });
   }
 
@@ -59,7 +59,7 @@ module.exports = async (req, res) => {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const message = String(body.message || "").trim().slice(0, MAX_MESSAGE);
+    const message = String(body.message || (req.query && req.query.q) || "").trim().slice(0, MAX_MESSAGE);
     if (!message) {
       return res.status(400).json({ ok: false, error: "empty_message" });
     }
