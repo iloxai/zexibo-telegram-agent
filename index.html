@@ -466,7 +466,8 @@
     var xhr = new XMLHttpRequest();
     xhr.open("GET", "/api/chat?q=" + encodeURIComponent(text), true);
     xhr.timeout = 30000;
-    xhr.onload = function () {
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
       var data = {};
       try { data = JSON.parse(xhr.responseText || "{}"); } catch (e) {}
       finish((data && data.reply) ||
@@ -475,6 +476,12 @@
     xhr.onerror = xhr.ontimeout = function () {
       finish("দুঃখিত, উত্তর আসতে দেরি হচ্ছে। আবার লিখে পাঠাও। Sorry, the reply is taking too long. Please send your message again.");
     };
+    setTimeout(function () {
+      if (!finished) {
+        try { xhr.abort(); } catch (e) {}
+        finish("দুঃখিত, উত্তর আসতে দেরি হচ্ছে। আবার লিখে পাঠাও। Sorry, the reply is taking too long. Please send your message again.");
+      }
+    }, 35000);
     xhr.send();
   });
 
