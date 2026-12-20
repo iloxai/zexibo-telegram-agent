@@ -1,8 +1,495 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZEXIBO - All in One Worldwide Assistant</title><link rel="icon" href="/favicon.png"><style>body{font-family:Arial,sans-serif;background:#f4f6fa;color:#16233a;margin:0}header{background:#fff;border-bottom:1px solid #dbe2ee;padding:12px 16px;display:flex;align-items:center;gap:12px}header img{height:46px}main{max-width:880px;margin:0 auto;padding:20px 16px 120px}.msg{margin:12px 0;padding:12px 15px;border-radius:16px;white-space:pre-wrap;line-height:1.6}.bot{background:#fff;border:1px solid #dbe2ee}.user{background:#0b2a5b;color:#fff;margin-left:20%}footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #dbe2ee;padding:12px}form{max-width:880px;margin:auto;display:flex;gap:10px}textarea{flex:1;font-size:16px;padding:13px;border:1.5px solid #c6d2e6;border-radius:15px}button{background:#0b2a5b;color:#fff;border:0;border-radius:15px;padding:0 22px;font-weight:700}.note{text-align:center;color:#72839e;font-size:12px}</style></head><body><header><img src="/logo.png" alt="ZEXIBO logo"><div><b>ZEXIBO</b><br><small>All in one worldwide assistant, any language</small></div></header><main id="chat"><div class="msg bot">আসসালামু আলাইকুম! আমি ZEXIBO, তোমার all in one worldwide সহকারী। ZEXIBO, ili.bd, mumitul.com, Muizza (muizza.de) ও U3K Tech নিয়েও সাপোর্ট ও সাহায্য পাবে। তুমি যে ভাষায় লিখবে, সেই ভাষাতেই উত্তর পাবে।
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2a5b">
+<title>ZEXIBO - All in One Worldwide Assistant</title>
+<meta name="description" content="ZEXIBO all in one worldwide assistant. Ask anything, in any language, and get a detailed answer in your language.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/logo-square.png">
+<meta property="og:image" content="/logo-square.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: #f4f6fa; color: #16233a;
+    display: flex; flex-direction: column; height: 100dvh;
+  }
+  button, a, textarea { font-family: inherit; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible {
+    outline: 3px solid #7fb0f0; outline-offset: 2px;
+  }
 
-Hello! I am ZEXIBO, your all in one worldwide assistant. Ask me anything, in any language, and I will answer in your language.</div></main><footer><form id="f"><textarea id="i" rows="1" maxlength="2000" placeholder="Ask anything in any language..."></textarea><button id="s" type="submit">Send</button></form><p class="note">ZEXIBO can make mistakes. For account help email hello@zexibo.com</p></footer><script>
-var chat=document.getElementById("chat"),form=document.getElementById("f"),input=document.getElementById("i"),btn=document.getElementById("s"),busy=false;
-function add(cls,text){var d=document.createElement("div");d.className="msg "+cls;d.textContent=text;chat.appendChild(d);window.scrollTo(0,document.body.scrollHeight);}
-form.onsubmit=function(e){e.preventDefault();var text=input.value.trim();if(!text||busy)return;busy=true;btn.disabled=true;btn.textContent="...";input.value="";add("user",text);
-fetch("/api/chat?q="+encodeURIComponent(text)).then(function(r){return r.json();}).then(function(d){add("bot",d.reply||"Sorry, I cannot answer right now.");}).catch(function(){add("bot","Sorry, the reply is taking too long. Please send your message again.");}).then(function(){busy=false;btn.disabled=false;btn.textContent="Send";});};
-</script></body></html>
+  /* Header */
+  header {
+    background: #ffffff; border-bottom: 1px solid #dbe2ee;
+    padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top));
+    display: flex; align-items: center; gap: 12px; flex: none;
+  }
+  .logo {
+    width: 72px; height: 46px; flex: none;
+    background: transparent; border: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo img { width: 100%; height: 100%; object-fit: contain; display: block; background: transparent; }
+  .bot-avatar {
+    width: 36px; height: 36px; flex: none; margin-right: 9px; margin-top: 2px;
+    background: transparent; border: 0; object-fit: contain;
+  }
+  .welcome-hero { text-align: center; padding: 8px 0 16px; }
+  .welcome-hero img { height: 84px; max-width: 78%; object-fit: contain; background: transparent; }
+  .welcome-hero p { font-size: 13px; color: #5a6b86; margin-top: 6px; letter-spacing: .4px; }
+  .brand { min-width: 0; }
+  .brand h1 { font-size: 20px; line-height: 1.15; color: #0b2a5b; display: flex; align-items: center; gap: 8px; }
+  .live-dot { width: 9px; height: 9px; border-radius: 50%; background: #1a9e4b; flex: none;  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  .brand p { font-size: 13px; color: #5a6b86; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .head-actions { margin-left: auto; display: flex; gap: 8px; flex: none; align-items: center; }
+  .head-actions a, .head-actions button {
+    text-decoration: none; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    color: #0b2a5b; border: 1px solid #c6d2e6; border-radius: 9px;
+    min-height: 44px; padding: 0 14px; background: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .head-actions a:hover, .head-actions button:hover { background: #eef3fb; }
+  .head-actions button.new-chat { background: #0b2a5b; color: #fff; border-color: #0b2a5b; }
+  .head-actions button.new-chat:hover { background: #123a7a; }
+
+  /* Chat area */
+  main {
+    flex: 1; overflow-y: auto; width: 100%; max-width: 880px;
+    margin: 0 auto; padding: 20px 16px 14px; 
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  }
+  .msg { display: flex; margin-bottom: 14px;  }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .msg.user { justify-content: flex-end; }
+  .bubble-wrap { max-width: 82%; display: flex; flex-direction: column; }
+  .msg.user .bubble-wrap { align-items: flex-end; }
+  .bubble {
+    padding: 12px 15px; border-radius: 16px;
+    font-size: 15.5px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .msg.bot .bubble { background: #ffffff; border: 1px solid #dbe2ee; border-bottom-left-radius: 5px; }
+  .msg.user .bubble { background: #0b2a5b; color: #ffffff; border-bottom-right-radius: 5px; }
+  .bubble a { color: #0b57c4; }
+  .msg.user .bubble a { color: #cfe2ff; }
+  .msg-meta { display: flex; align-items: center; gap: 10px; margin-top: 5px; padding: 0 4px; }
+  .msg-time { font-size: 11.5px; color: #8494ad; }
+  .copy-btn {
+    border: 0; background: transparent; color: #5a6b86; cursor: pointer;
+    font-size: 12.5px; font-weight: 600; min-height: 32px; padding: 4px 8px; border-radius: 7px;
+  }
+  .copy-btn:hover { background: #e6edf7; color: #0b2a5b; }
+
+  /* Suggestion chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 9px; margin: 4px 0 16px; }
+  .chip {
+    border: 1px solid #c6d2e6; background: #fff; color: #0b2a5b;
+    border-radius: 999px; min-height: 44px; padding: 10px 16px;
+    font-size: 14px; cursor: pointer; text-align: left;
+  }
+  .chip:hover { background: #eef3fb; border-color: #0b2a5b; }
+  .chip:active { background: #dfeaf9; }
+
+  /* Typing */
+  .typing { display: none; margin-bottom: 14px; align-items: center; gap: 10px; }
+  .typing .bubble { color: #5a6b86; display: flex; align-items: center; gap: 10px; }
+  .typing-label { font-size: 13.5px; }
+  .dots { display: inline-flex; gap: 4px; }
+  .dots span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #7d90b2; 
+  }
+  .dots span:nth-child(2) { animation-delay: .2s; }
+  .dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+  /* Scroll to bottom */
+  .to-bottom {
+    position: fixed; right: 18px; bottom: 128px; z-index: 5;
+    width: 46px; height: 46px; border-radius: 50%; cursor: pointer;
+    border: 1px solid #c6d2e6; background: #fff; color: #0b2a5b;
+    font-size: 19px; line-height: 1; display: none;
+    align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(11, 42, 91, .18);
+  }
+  .to-bottom.show { display: flex; }
+
+  /* Composer */
+  footer {
+    background: #ffffff; border-top: 1px solid #dbe2ee; flex: none;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .composer {
+    max-width: 880px; margin: 0 auto; display: flex; gap: 10px; align-items: flex-end;
+  }
+  .input-box { flex: 1; position: relative; }
+  textarea {
+    width: 100%; display: block; resize: none;
+    border: 1.5px solid #c6d2e6; border-radius: 15px;
+    padding: 13px 15px 24px; font-size: 16px; line-height: 1.45;
+    max-height: 150px; outline: none; color: #16233a; background: #fbfcfe;
+  }
+  textarea:focus { border-color: #0b2a5b; background: #fff; }
+  .char-count {
+    position: absolute; right: 13px; bottom: 6px;
+    font-size: 11.5px; color: #8494ad; pointer-events: none;
+  }
+  .char-count.near { color: #b3261e; font-weight: 700; }
+  button.send {
+    flex: none; border: 0; border-radius: 15px; cursor: pointer;
+    background: #0b2a5b; color: #fff; font-size: 15.5px; font-weight: 700;
+    min-height: 52px; min-width: 88px; padding: 0 20px;
+  }
+  button.send:hover:not(:disabled) { background: #123a7a; }
+  button.send:active:not(:disabled) { background: #081f44; }
+  button.send:disabled { background: #93a5c2; cursor: wait; }
+  .note {
+    max-width: 880px; margin: 9px auto 0; font-size: 12.5px; color: #72839e;
+    text-align: center; line-height: 1.5;
+  }
+  .note a { color: #0b57c4; text-decoration: none; }
+  .note a:hover { text-decoration: underline; }
+  .kbd-hint { color: #9aa9c0; }
+
+  /* Tablet */
+  @media (min-width: 641px) and (max-width: 1024px) {
+    main, .composer, .note { max-width: 760px; }
+    .bubble-wrap { max-width: 78%; }
+  }
+  /* Desktop wide */
+  @media (min-width: 1025px) {
+    .bubble { font-size: 16px; }
+    .bubble-wrap { max-width: 75%; }
+  }
+  /* Phone */
+  @media (max-width: 640px) {
+    header { padding-left: 12px; padding-right: 12px; gap: 10px; }
+    .logo { width: 62px; height: 42px; } .bot-avatar { width: 32px; height: 32px; margin-right: 7px; } .welcome-hero img { height: 68px; }
+    .brand h1 { font-size: 18px; }
+    .brand p { display: none; }
+    .head-actions a.site { display: none; }
+    .head-actions a, .head-actions button { padding: 0 11px; font-size: 13px; }
+    main { padding: 16px 12px 10px; }
+    .bubble-wrap { max-width: 90%; }
+    .bubble { font-size: 15px; padding: 11px 13px; }
+    .chip { font-size: 13.5px; padding: 10px 14px; }
+    footer { padding-left: 12px; padding-right: 12px; }
+    button.send { min-width: 74px; padding: 0 14px; }
+    .kbd-hint { display: none; }
+    .to-bottom { right: 14px; bottom: 122px; }
+  }
+  @media (max-width: 380px) {
+    .head-actions a.telegram { display: none; }
+    button.send { min-width: 66px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .msg, .live-dot, .dots span { animation: none; }
+    main { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="/logo.png" alt="ZEXIBO logo" width="390" height="232"></div>
+  <div class="brand">
+    <h1>ZEXIBO <span class="live-dot" aria-hidden="true"></span></h1>
+    <p>All in one worldwide assistant, any language</p>
+  </div>
+  <nav class="head-actions">
+    <a class="site" href="https://zexibo.com" target="_blank" rel="noopener">zexibo.com</a>
+    <a class="telegram" href="https://t.me/ZEXIBO_BOT" target="_blank" rel="noopener">Telegram</a>
+    <button class="new-chat" id="newChat" type="button" title="Start a new chat">+ New chat</button>
+  </nav>
+</header>
+
+<main id="chat" aria-live="polite" aria-label="Chat messages">
+  <div class="typing" id="typing">
+    <img class="bot-avatar" src="/logo-square.png" alt="" aria-hidden="true">
+    <div class="bubble">
+      <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="typing-label">ZEXIBO is typing...</span>
+    </div>
+  </div>
+</main>
+
+<button class="to-bottom" id="toBottom" type="button" aria-label="Scroll to latest message">&#8595;</button>
+
+<footer>
+  <form class="composer" id="form">
+    <div class="input-box">
+      <textarea id="input" rows="1" maxlength="2000" placeholder="যেকোনো ভাষায় প্রশ্ন লেখো... Ask anything in any language..." aria-label="Your message"></textarea>
+      <span class="char-count" id="charCount">0 / 2000</span>
+    </div>
+    <button class="send" id="send" type="submit">Send</button>
+  </form>
+  <p class="note">ZEXIBO can make mistakes. For account help email <a href="mailto:hello@zexibo.com">hello@zexibo.com</a> <span class="kbd-hint">| Enter to send, Shift + Enter for new line</span></p>
+</footer>
+
+<script>
+  var chat = document.getElementById("chat");
+  var form = document.getElementById("form");
+  var input = document.getElementById("input");
+  var sendBtn = document.getElementById("send");
+  var typing = document.getElementById("typing");
+  var toBottom = document.getElementById("toBottom");
+  var charCount = document.getElementById("charCount");
+  var newChatBtn = document.getElementById("newChat");
+  var MAX_LEN = 2000;
+  var STORE_KEY = "zexibo-web-chat-v1";
+  var WELCOME =
+    "আসসালামু আলাইকুম! আমি ZEXIBO, তোমার all in one worldwide সহকারী।\n" +
+    "খবর, বিজ্ঞান, প্রযুক্তি, ব্যবসা, ইতিহাস, ধর্ম, খেলা, স্বাস্থ্য, যেকোনো বিষয়ে প্রশ্ন করো। ZEXIBO, ili.bd, mumitul.com, Muizza (muizza.de) ও U3K Tech নিয়েও সাপোর্ট ও সাহায্য পাবে। তুমি যে ভাষায় লিখবে, সেই ভাষাতেই উত্তর পাবে।\n\n" +
+    "Hello! I am ZEXIBO, your all in one worldwide assistant. Ask me anything, in any language, and I will answer in your language.";
+  var CHIPS = [
+    "ZEXIBO কী, এখন কি ফ্রি?",
+    "ili.bd তে কী শেখা যায়?",
+    "What can you help me with?",
+    "আমার একটা সমস্যার সমাধান দাও"
+  ];
+  var chatHistory = [];
+  var busy = false;
+
+  function linkify(text) {
+    var esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    return esc.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  }
+  function timeLabel(ts) {
+    var d = ts ? new Date(ts) : new Date();
+    var h = d.getHours(), m = d.getMinutes();
+    var ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    return h + ":" + (m < 10 ? "0" : "") + m + " " + ampm;
+  }
+  function nearBottom() {
+    return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 140;
+  }
+  function scrollDown(smooth) {
+    if (smooth && chat.scrollTo) chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+    else chat.scrollTop = chat.scrollHeight;
+    toBottom.classList.remove("show");
+  }
+
+  function addMsg(role, text, ts) {
+    var wrap = document.createElement("div");
+    wrap.className = "msg " + (role === "user" ? "user" : "bot");
+    var col = document.createElement("div");
+    col.className = "bubble-wrap";
+    var bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.innerHTML = linkify(text);
+    col.appendChild(bubble);
+    var meta = document.createElement("div");
+    meta.className = "msg-meta";
+    var time = document.createElement("span");
+    time.className = "msg-time";
+    time.textContent = timeLabel(ts);
+    meta.appendChild(time);
+    if (role !== "user") {
+      var copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "copy-btn";
+      copy.textContent = "Copy";
+      copy.setAttribute("aria-label", "Copy this answer");
+      copy.addEventListener("click", function () { copyText(text, copy); });
+      meta.appendChild(copy);
+    }
+    col.appendChild(meta);
+    if (role !== "user") {
+      var avatar = document.createElement("img");
+      avatar.className = "bot-avatar";
+      avatar.src = "/logo-square.png";
+      avatar.alt = "";
+      avatar.setAttribute("aria-hidden", "true");
+      wrap.appendChild(avatar);
+    }
+    wrap.appendChild(col);
+    chat.insertBefore(wrap, typing);
+    return wrap;
+  }
+
+  function copyText(text, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.textContent = old; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, done) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function addChips() {
+    var box = document.createElement("div");
+    box.className = "chips";
+    box.id = "chips";
+    CHIPS.forEach(function (label) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = label;
+      b.addEventListener("click", function () {
+        if (busy) return;
+        input.value = label;
+        updateCount();
+        form.requestSubmit();
+      });
+      box.appendChild(b);
+    });
+    chat.insertBefore(box, typing);
+  }
+  function removeChips() {
+    var box = document.getElementById("chips");
+    if (box) box.parentNode.removeChild(box);
+  }
+
+  function saveHistory() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(chatHistory.slice(-40)));
+    } catch (e) {}
+  }
+  function loadHistory() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return false;
+      var list = JSON.parse(raw);
+      if (!Array.isArray(list) || !list.length) return false;
+      chatHistory = list.filter(function (i) {
+        return i && (i.role === "user" || i.role === "assistant") && typeof i.text === "string" && i.text;
+      }).slice(-40);
+      if (!chatHistory.length) return false;
+      chatHistory.forEach(function (i) { addMsg(i.role, i.text, i.ts); });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function showWelcome() {
+    var hero = document.createElement("div");
+    hero.className = "welcome-hero";
+    hero.innerHTML = '<img src="/logo.png" alt="ZEXIBO logo"><p>ALL IN ONE WORLDWIDE ASSISTANT</p>';
+    chat.insertBefore(hero, typing);
+    addMsg("assistant", WELCOME);
+    addChips();
+  }
+
+  function grow() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 150) + "px";
+  }
+  function updateCount() {
+    var n = input.value.length;
+    charCount.textContent = n + " / " + MAX_LEN;
+    charCount.classList.toggle("near", n > MAX_LEN - 200);
+  }
+
+  input.addEventListener("input", function () { grow(); updateCount(); });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  chat.addEventListener("scroll", function () {
+    toBottom.classList.toggle("show", !nearBottom());
+  });
+  toBottom.addEventListener("click", function () { scrollDown(true); });
+
+  newChatBtn.addEventListener("click", function () {
+    if (busy) return;
+    chatHistory = [];
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    var msgs = chat.querySelectorAll(".msg, .chips, .welcome-hero");
+    msgs.forEach(function (n) { n.parentNode.removeChild(n); });
+    showWelcome();
+    input.value = "";
+    grow();
+    updateCount();
+    scrollDown(false);
+    input.focus();
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = input.value.trim();
+    if (!text || busy) return;
+    busy = true;
+    sendBtn.disabled = true;
+    sendBtn.textContent = "...";
+    input.value = "";
+    grow();
+    updateCount();
+    removeChips();
+    var now = Date.now();
+    addMsg("user", text, now);
+    chatHistory.push({ role: "user", text: text, ts: now });
+    saveHistory();
+    typing.style.display = "flex";
+    scrollDown(true);
+
+    var context = chatHistory.slice(0, -1).slice(-8).map(function (i) {
+      return { role: i.role, text: i.text };
+    });
+
+    var finished = false;
+    function finish(reply) {
+      if (finished) return;
+      finished = true;
+      var ts = Date.now();
+      addMsg("assistant", reply, ts);
+      chatHistory.push({ role: "assistant", text: reply, ts: ts });
+      chatHistory = chatHistory.slice(-40);
+      saveHistory();
+      typing.style.display = "none";
+      busy = false;
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Send";
+      scrollDown(true);
+      if (window.innerWidth > 640) input.focus();
+    }
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", "/api/chat?q=" + encodeURIComponent(text), true);
+    xhr.timeout = 30000;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      var data = {};
+      try { data = JSON.parse(xhr.responseText || "{}"); } catch (e) {}
+      finish((data && data.reply) ||
+        "দুঃখিত, এখন উত্তর দিতে পারছি না। একটু পরে আবার লেখো। Sorry, I cannot answer right now. Please try again shortly.");
+    };
+    xhr.onerror = xhr.ontimeout = function () {
+      finish("দুঃখিত, উত্তর আসতে দেরি হচ্ছে। আবার লিখে পাঠাও। Sorry, the reply is taking too long. Please send your message again.");
+    };
+    setTimeout(function () {
+      if (!finished) {
+        try { xhr.abort(); } catch (e) {}
+        finish("দুঃখিত, উত্তর আসতে দেরি হচ্ছে। আবার লিখে পাঠাও। Sorry, the reply is taking too long. Please send your message again.");
+      }
+    }, 35000);
+    xhr.send();
+  });
+
+  if (!loadHistory()) showWelcome();
+  grow();
+  updateCount();
+  scrollDown(false);
+  if (window.innerWidth > 640) input.focus();
+</script>
+</body>
+</html>
