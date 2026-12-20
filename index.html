@@ -464,8 +464,7 @@
       if (window.innerWidth > 640) input.focus();
     }
     var xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/chat", true);
-    xhr.setRequestHeader("content-type", "application/json");
+    xhr.open("GET", "/api/chat?q=" + encodeURIComponent(text), true);
     xhr.timeout = 30000;
     xhr.onload = function () {
       var data = {};
@@ -476,7 +475,7 @@
     xhr.onerror = xhr.ontimeout = function () {
       finish("দুঃখিত, উত্তর আসতে দেরি হচ্ছে। আবার লিখে পাঠাও। Sorry, the reply is taking too long. Please send your message again.");
     };
-    xhr.send(JSON.stringify({ message: text, history: context }));
+    xhr.send();
   });
 
   if (!loadHistory()) showWelcome();
