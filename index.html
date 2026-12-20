@@ -432,14 +432,14 @@
     busy = true;
     sendBtn.disabled = true;
     sendBtn.textContent = "...";
+    input.value = "";
+    grow();
+    updateCount();
     removeChips();
     var now = Date.now();
     addMsg("user", text, now);
     history.push({ role: "user", text: text, ts: now });
     saveHistory();
-    input.value = "";
-    grow();
-    updateCount();
     typing.style.display = "flex";
     scrollDown(true);
 
@@ -447,36 +447,36 @@
       return { role: i.role, text: i.text };
     });
 
-    var controller = new AbortController();
-    var abortTimer = setTimeout(function () { controller.abort(); }, 25000);
-    fetch("/api/chat", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ message: text, history: context }),
-      signal: controller.signal
-    })
-      .then(function (res) { return res.json().catch(function () { return {}; }); })
-      .then(function (data) {
-        var reply = (data && data.reply) ||
-          "দুঃখিত, এখন উত্তর দিতে পারছি না। একটু পরে আবার লেখো। Sorry, I cannot answer right now. Please try again shortly.";
-        var ts = Date.now();
-        addMsg("assistant", reply, ts);
-        history.push({ role: "assistant", text: reply, ts: ts });
-        history = history.slice(-40);
-        saveHistory();
-      })
-      .catch(function () {
-        addMsg("assistant", "দুঃখিত, উত্তর আসতে দেরি হচ্ছে। আবার লিখে পাঠাও। Sorry, the reply is taking too long. Please send your message again.");
-      })
-      .finally(function () {
-        clearTimeout(abortTimer);
-        typing.style.display = "none";
-        busy = false;
-        sendBtn.disabled = false;
-        sendBtn.textContent = "Send";
-        scrollDown(true);
-        if (window.innerWidth > 640) input.focus();
-      });
+    var finished = false;
+    function finish(reply) {
+      if (finished) return;
+      finished = true;
+      var ts = Date.now();
+      addMsg("assistant", reply, ts);
+      history.push({ role: "assistant", text: reply, ts: ts });
+      history = history.slice(-40);
+      saveHistory();
+      typing.style.display = "none";
+      busy = false;
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Send";
+      scrollDown(true);
+      if (window.innerWidth > 640) input.focus();
+    }
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/chat", true);
+    xhr.setRequestHeader("content-type", "application/json");
+    xhr.timeout = 30000;
+    xhr.onload = function () {
+      var data = {};
+      try { data = JSON.parse(xhr.responseText || "{}"); } catch (e) {}
+      finish((data && data.reply) ||
+        "দুঃখিত, এখন উত্তর দিতে পারছি না। একটু পরে আবার লেখো। Sorry, I cannot answer right now. Please try again shortly.");
+    };
+    xhr.onerror = xhr.ontimeout = function () {
+      finish("দুঃখিত, উত্তর আসতে দেরি হচ্ছে। আবার লিখে পাঠাও। Sorry, the reply is taking too long. Please send your message again.");
+    };
+    xhr.send(JSON.stringify({ message: text, history: context }));
   });
 
   if (!loadHistory()) showWelcome();
