@@ -43,7 +43,7 @@
   .welcome-hero p { font-size: 13px; color: #5a6b86; margin-top: 6px; letter-spacing: .4px; }
   .brand { min-width: 0; }
   .brand h1 { font-size: 20px; line-height: 1.15; color: #0b2a5b; display: flex; align-items: center; gap: 8px; }
-  .live-dot { width: 9px; height: 9px; border-radius: 50%; background: #1a9e4b; flex: none; animation: pulse 2s infinite; }
+  .live-dot { width: 9px; height: 9px; border-radius: 50%; background: #1a9e4b; flex: none;  }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
   .brand p { font-size: 13px; color: #5a6b86; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .head-actions { margin-left: auto; display: flex; gap: 8px; flex: none; align-items: center; }
@@ -60,10 +60,10 @@
   /* Chat area */
   main {
     flex: 1; overflow-y: auto; width: 100%; max-width: 880px;
-    margin: 0 auto; padding: 20px 16px 14px; scroll-behavior: smooth;
+    margin: 0 auto; padding: 20px 16px 14px; 
     overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   }
-  .msg { display: flex; margin-bottom: 14px; animation: rise .25s ease; }
+  .msg { display: flex; margin-bottom: 14px;  }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .msg.user { justify-content: flex-end; }
   .bubble-wrap { max-width: 82%; display: flex; flex-direction: column; }
@@ -101,7 +101,7 @@
   .dots { display: inline-flex; gap: 4px; }
   .dots span {
     width: 7px; height: 7px; border-radius: 50%;
-    background: #7d90b2; animation: blink 1.2s infinite;
+    background: #7d90b2; 
   }
   .dots span:nth-child(2) { animation-delay: .2s; }
   .dots span:nth-child(3) { animation-delay: .4s; }
